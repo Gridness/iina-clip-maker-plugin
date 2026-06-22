@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read plugin metadata
+        id: metadata
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          info = json.loads(Path("Info.json").read_text())
+          name = info.get("name", "IINA Plugin")
+          version = str(info.get("version", "")).strip()
+          gh_repo = str(info.get("ghRepo", "")).strip()
+          gh_version = info.get("ghVersion")
+
+          if not gh_repo:
+              raise SystemExit("Info.json must contain ghRepo, for example \"owner/repo\".")
+          if not re.fullmatch(r"[^/]+/[^/]+", gh_repo):
+              raise SystemExit(f"Info.json ghRepo must be in owner/repo format, got: {gh_repo!r}")
+          if not isinstance(gh_version, int) or gh_version < 1:
+              raise SystemExit("Info.json ghVersion must be a positive integer.")
+
+          tag = str(gh_version)
+          release_name = f"{name} {version} ({tag})" if version else f"{name} ({tag})"
+          package_name = f"{gh_repo.split('/', 1)[1]}-{tag}.iinaplgz"
+
+          output = Path(os.environ["GITHUB_OUTPUT"])
+          with output.open("a") as f:
+              f.write(f"name={name}\n")
+              f.write(f"version={version}\n")
+              f.write(f"gh_repo={gh_repo}\n")
+              f.write(f"gh_version={gh_version}\n")
+              f.write(f"tag={tag}\n")
+              f.write(f"release_name={release_name}\n")
+              f.write(f"package_name={package_name}\n")
+
+      - name: Ensure release tag is new
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${{ steps.metadata.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Tag ${{ steps.metadata.outputs.tag }} already exists."
+            echo "Increment Info.json ghVersion before pushing to main."
+            exit 1
+          fi
+
+      - name: Validate plugin manifest
+        run: python -m json.tool Info.json >/dev/null
+
+      - name: Package plugin
+        run: |
+          mkdir -p dist
+          zip -r "dist/${{ steps.metadata.outputs.package_name }}" \
+            Info.json \
+            LICENSE \
+            README.md \
+            pref.html \
+            jsconfig.json \
+            src \
+            ui \
+            -x "*.DS_Store"
+
+      - name: Create tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.metadata.outputs.tag }}" \
+            "dist/${{ steps.metadata.outputs.package_name }}" \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.metadata.outputs.release_name }}" \
+            --generate-notes
