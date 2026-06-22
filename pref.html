@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clip Maker Preferences</title>
+  <style>
+    body {
+      max-width: 620px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="pref-section">
+    <label>
+      FFmpeg path
+      <input type="text" data-pref-key="ffmpeg_path" placeholder="ffmpeg" />
+    </label>
+    <p class="small secondary pref-help">Use <code>ffmpeg</code> for PATH lookup or an absolute path. Burned subtitles require an FFmpeg build with the <code>subtitles</code> filter/libass support.</p>
+  </div>
+
+  <div class="pref-section">
+    <label>
+      Output folder
+      <input type="text" data-pref-key="output_folder" placeholder="~/Movies/IINA Clips" />
+    </label>
+  </div>
+
+  <div class="pref-section">
+    <label>
+      Filename template
+      <input type="text" data-pref-key="filename_template" placeholder="{title} {start}-{end}.mp4" />
+    </label>
+    <p class="small secondary pref-help">Available tokens: <code>{title}</code>, <code>{start}</code>, <code>{end}</code>, <code>{duration}</code>.</p>
+  </div>
+
+  <div class="pref-section grid">
+    <label>
+      Quick clip seconds
+      <input type="number" data-type="int" min="1" step="1" data-pref-key="quick_clip_seconds" />
+    </label>
+    <label>
+      CRF
+      <input type="number" data-type="int" min="0" max="51" step="1" data-pref-key="crf" />
+    </label>
+  </div>
+
+  <div class="pref-section">
+    <label>
+      Preset
+      <select data-pref-key="preset">
+        <option value="ultrafast">ultrafast</option>
+        <option value="superfast">superfast</option>
+        <option value="veryfast">veryfast</option>
+        <option value="faster">faster</option>
+        <option value="fast">fast</option>
+        <option value="medium">medium</option>
+        <option value="slow">slow</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="pref-section grid">
+    <label>
+      Mark shortcut
+      <input type="text" data-pref-key="mark_shortcut" />
+    </label>
+    <label>
+      Quick shortcut
+      <input type="text" data-pref-key="quick_shortcut" />
+    </label>
+  </div>
+
+  <div class="pref-section">
+    <label>
+      Reset shortcut
+      <input type="text" data-pref-key="reset_shortcut" />
+    </label>
+    <p class="small secondary pref-help">IINA uses <code>Alt</code> in shortcut text. On macOS, press Option; do not use Command.</p>
+  </div>
+</body>
+
+</html>

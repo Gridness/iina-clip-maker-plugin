@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clips</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      background: transparent;
+      color: CanvasText;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid color-mix(in srgb, CanvasText 22%, transparent);
+      background: color-mix(in srgb, Canvas 92%, CanvasText 8%);
+      color: CanvasText;
+      padding: 4px 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+    }
+
+    .top {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: color-mix(in srgb, CanvasText 62%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline {
+      position: relative;
+      height: 46px;
+      margin: 10px 0 8px;
+      border-radius: 6px;
+      background: color-mix(in srgb, CanvasText 10%, transparent);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .range {
+      position: absolute;
+      top: 13px;
+      height: 20px;
+      background: color-mix(in srgb, AccentColor 72%, CanvasText 10%);
+      border-radius: 4px;
+    }
+
+    .playhead {
+      position: absolute;
+      top: 6px;
+      width: 2px;
+      height: 34px;
+      background: CanvasText;
+      opacity: 0.6;
+    }
+
+    .handle {
+      position: absolute;
+      top: 5px;
+      width: 14px;
+      height: 36px;
+      margin-left: -7px;
+      border: 2px solid Canvas;
+      border-radius: 5px;
+      background: AccentColor;
+      box-shadow: 0 0 0 1px color-mix(in srgb, CanvasText 30%, transparent);
+      cursor: ew-resize;
+    }
+
+    .handle[data-active="true"] {
+      outline: 2px solid color-mix(in srgb, AccentColor 45%, CanvasText);
+      outline-offset: 1px;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 74px auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .marks {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .mark-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34px 34px;
+      gap: 6px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .mark-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .mark-row button {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
+    }
+
+    .label {
+      color: color-mix(in srgb, CanvasText 64%, transparent);
+      flex: 0 0 auto;
+    }
+
+    .time {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mark-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .primary {
+      grid-column: 1 / -1;
+      background: AccentColor;
+      color: AccentColorText;
+      border-color: color-mix(in srgb, AccentColor 80%, CanvasText);
+      font-weight: 600;
+    }
+
+    .section-title {
+      margin: 18px 0 8px;
+      font-weight: 600;
+    }
+
+    .empty,
+    .hint {
+      color: color-mix(in srgb, CanvasText 58%, transparent);
+      line-height: 1.35;
+    }
+
+    .export {
+      display: grid;
+      gap: 5px;
+      padding: 9px 0;
+      border-top: 1px solid color-mix(in srgb, CanvasText 14%, transparent);
+    }
+
+    .export:first-of-type {
+      border-top: 0;
+    }
+
+    .export .name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status {
+      color: color-mix(in srgb, CanvasText 60%, transparent);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .debug {
+      margin-top: 10px;
+      color: color-mix(in srgb, CanvasText 50%, transparent);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top">
+    <div class="title" id="title">No clip draft</div>
+    <div class="meta">
+      <span id="rangeLabel">--</span>
+      <span id="positionLabel">0:00.000</span>
+    </div>
+  </div>
+
+  <div class="timeline" id="timeline" aria-label="Clip timeline">
+    <div class="range" id="range"></div>
+    <div class="playhead" id="playhead"></div>
+    <div class="handle" id="inHandle" data-name="in" title="In mark"></div>
+    <div class="handle" id="outHandle" data-name="out" title="Out mark"></div>
+  </div>
+
+  <div class="marks">
+    <div class="mark-row">
+      <div class="mark-main">
+        <span class="label">In</span>
+        <span class="time" id="inTime">--</span>
+      </div>
+      <button id="inBack" title="Nudge in earlier">-</button>
+      <button id="inForward" title="Nudge in later">+</button>
+    </div>
+    <div class="mark-row">
+      <div class="mark-main">
+        <span class="label">Out</span>
+        <span class="time" id="outTime">--</span>
+      </div>
+      <button id="outBack" title="Nudge out earlier">-</button>
+      <button id="outForward" title="Nudge out later">+</button>
+    </div>
+  </div>
+
+  <div class="mark-actions">
+    <button id="markInBtn">Set In</button>
+    <button id="markOutBtn">Set Out</button>
+  </div>
+
+  <div class="quick-row">
+    <button id="quickBtn">Last</button>
+    <input class="quick" id="quickSeconds" type="number" min="1" step="1" />
+    <span class="hint">seconds</span>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="saveBtn">Save MP4</button>
+    <button id="resetBtn">Reset</button>
+    <button id="revealBtn">Reveal</button>
+  </div>
+
+  <div class="section-title">Recent Exports</div>
+  <div id="recent" class="empty">No exports yet.</div>
+  <div class="debug" id="debug">Sidebar script loading...</div>
+  <script src="index.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "Clip Maker",
+  "identifier": "io.iina.clip-maker",
+  "version": "1.0.0",
+  "description": "Create trimmed MP4 clips from local media with active subtitles burned in.",
+  "author": {
+    "name": "IINA Clip Maker"
+  },
+  "entry": "src/index.js",
+  "globalEntry": "src/global.js",
+  "permissions": [
+    "show-osd",
+    "show-alert",
+    "video-overlay",
+    "file-system"
+  ],
+  "sidebarTab": {
+    "name": "Clips"
+  },
+  "preferencesPage": "pref.html",
+  "preferenceDefaults": {
+    "ffmpeg_path": "ffmpeg",
+    "output_folder": "~/Movies/IINA Clips",
+    "quick_clip_seconds": 30,
+    "filename_template": "{title} {start}-{end}.mp4",
+    "crf": 18,
+    "preset": "veryfast",
+    "mark_shortcut": "Alt+c",
+    "quick_shortcut": "Alt+x",
+    "reset_shortcut": "Alt+r"
+  }
+}
